@@ -60,6 +60,10 @@ header h1{padding-right:120px}
 
 <style>
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.me{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 10px;margin:0 0 2px;font-size:15px}
+.me>span:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.me .who{font-size:13px}
+.me .lnk{min-height:40px;padding:6px 0}
 .tools{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 .tools label{display:flex;gap:6px;align-items:center}
 .tools input{width:20px;height:20px;accent-color:var(--or)}
@@ -68,6 +72,7 @@ header h1{padding-right:120px}
 </style>
 <div class="bar">
  <div class="wrap">
+  <p class="me" id="me"></p>
   <div class="tools"><label><input type="checkbox" id="oth"> Show the other team's rules</label><button id="info" type="button">ⓘ How it works</button></div>
   <p class="why" id="why" hidden></p>
  </div>
@@ -89,11 +94,26 @@ li.hit .ct{background:var(--or);border-color:var(--or);color:#fff}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px;font-size:13px}
 .who{font-weight:800;border-radius:6px;padding:1px 7px;color:#fff;background:var(--or)}
 .who.I{background:var(--blue)}.who.A{background:#333}.who.R{background:#7a2e00}
-.you{color:var(--mute)}
 .minus{border:0;border-left:1px solid var(--line);background:none;width:48px;font-size:22px;color:var(--mute)}
+.foot{padding:8px 16px 40px}
+.foot .wrap{border-top:1px solid var(--line);padding-top:14px}
+.foot .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mute{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:600;cursor:pointer}
+.foot .clr{margin:0;flex:none}
+.clr.armed{border-color:light-dark(#b00020,#ff8a80);color:light-dark(#b00020,#ff8a80);font-weight:700}
+.mute small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.mute input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:50px;height:30px;margin:0;border-radius:15px;background:light-dark(#cfc4bb,#4a3a33);cursor:pointer;transition:background .2s}
+.mute input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.mute input:checked{background:var(--or)}
+.mute input:checked::after{transform:translateX(20px)}
+.mute input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .minus:disabled{opacity:.25;cursor:default}
 </style>
 <main><div class="wrap" id="board"></div></main>
+<footer class="foot"><div class="wrap">
+ <label class="mute"><input type="checkbox" id="mute" role="switch"><span>Mute pop-ups<small>No photos or sounds</small></span></label>
+ <button id="reset" class="clr" type="button">↻ Clear my taps</button>
+</div></footer>
 
 <style>
 dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);font-size:17px;line-height:1.55}
@@ -115,13 +135,15 @@ dialog li{display:list-item;background:none;border:0;border-radius:0;overflow:vi
 .pick button[data-t=I][aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 #nm{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:48px}
 .err{margin:6px 0 0;color:light-dark(#b00020,#ff8a80);font-size:15px}
+.side{margin:0 0 10px;color:var(--mute);font-size:15px}
+.pick+.side{margin:10px 0 0}
+.pick small{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:2px}
+.egg{margin:14px 0 0;padding:12px 14px;border-radius:10px;border-left:4px solid var(--or);background:light-dark(#fff3e8,#3a2216)}
 .ppl{display:flex;flex-wrap:wrap;gap:8px}
 .ppl span{border-radius:20px;padding:6px 12px;font-size:16px;background:var(--card);border:2px solid var(--or)}
 .ppl.I span{border-color:var(--blt)}
 .ppl .none{border:0;background:none;padding:0;color:var(--mute)}
 .ppl span.me{font-weight:800}
-.mebox{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
-.mebox p{margin:0}
 .lnk{background:none;border:0;padding:8px 0;min-height:44px;color:light-dark(var(--or),#ff9a4d);font-weight:700;text-decoration:underline}
 .clr{display:block;margin-top:6px;background:none;border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;color:var(--mute)}
 </style>
@@ -130,19 +152,20 @@ dialog li{display:list-item;background:none;border:0;border-radius:0;overflow:vi
  <div class="db">
   <h3>Texas fans</h3><div class="ppl T" id="pT"></div>
   <h3>Blue Turf Bums</h3><div class="ppl I" id="pI"></div>
-  <div class="mebox"><p id="me"></p><button id="reset" class="clr" type="button">Clear my taps</button></div>
  </div>
 </dialog>
 <dialog id="wel" aria-labelledby="welT">
  <div class="dh"><h2 id="welT">Ruthvik's Final Drive</h2><button class="x" id="welX" type="button" aria-label="Close">✕</button></div>
  <form class="db" id="jf">
-  <p class="lead">Texas vs Boise State. Pick your side and add your name to join the shared scoreboard.</p>
+  <p class="lead">Pick your side and add your name to join the shared scoreboard.</p>
   <h3>Who are you rooting for?</h3>
-  <div class="pick" role="group" aria-label="Who are you rooting for"><button type="button" data-t="T">Texas fan 🤘</button><button type="button" data-t="I">Blue Turf Bums</button></div>
+  <p class="side">Your side decides which rules make you drink. Rules tagged <b>Everyone</b> hit both sides.</p>
+  <div class="pick" role="group" aria-label="Who are you rooting for"><button type="button" data-t="T">Hook 'Em 🤘<small>Drink when Texas messes up</small></button><button type="button" data-t="I">Blue Turf Bums 🍑<small>Drink when Texas does well</small></button></div>
+  <p class="side">Your side's score is the points each person on it has drunk. To switch later, tap Edit team at the top.</p>
   <h3><label for="nm">Your name</label></h3>
   <input id="nm" maxlength="24" autocomplete="nickname" placeholder="So the crew knows who you are">
   <p class="err" id="nmErr" hidden>Add your name to continue.</p>
-  <button class="ok" id="welGo" type="submit">Save and see the rules</button>
+  <button class="ok" id="welGo" type="submit">Save and start playing</button>
  </form>
 </dialog>
 
@@ -151,13 +174,14 @@ dialog li{display:list-item;background:none;border:0;border-radius:0;overflow:vi
  <div class="db">
   <h3>Playing</h3>
   <ol>
-   <li><b>Pick your side</b>: Texas fan or Blue Turf Bums. To switch later, tap the people count at the top.</li>
-   <li><b>Tap a rule when it happens.</b> Tap again each time it happens again. The − button undoes your last tap.</li>
+   <li><b>Pick your side.</b> Texas fans drink when Texas messes up. Blue Turf Bums drink when Texas does well. To switch later, tap Edit team at the top.</li>
+   <li><b>Tap a rule when it happens.</b> Tap again each time it happens again. Tapped by mistake? The − button takes one off. The numbers on the rules are your own taps.</li>
    <li><b>Drink what the rule says.</b> The colored tag shows who drinks: Texas fans, Blue Turf Bums, Everyone, or Ruthvik.</li>
   </ol>
+  <p class="egg">🥚 <b>Mark every challenge when you complete it.</b> There are easter eggs hidden in the rules, and tapping is the only way to find them.</p>
   <h3>Scoring</h3>
   <ul>
-   <li><b>Each moment counts once.</b> If several people tap the same rule, the scoreboard uses the highest count anyone logged, not the total.</li>
+   <li><b>The scoreboard combines everyone's taps.</b> Each moment counts once: if several people tap the same rule, it uses the highest count anyone logged, not the total.</li>
    <li><b>Scores are per fan.</b> Each number is the points every fan on that side has drunk.</li>
    <li><b>Ruthvik's total</b> is the Texas fan points plus the groom rules.</li>
    <li>Rules marked <b>once</b> only count one time.</li>
@@ -189,6 +213,13 @@ dialog li{display:list-item;background:none;border:0;border-radius:0;overflow:vi
 @keyframes salPulse{to{transform:scale(1.15)}}
 @keyframes salFall{to{transform:translateY(125vh) rotate(720deg)}}
 </style>
+<style>
+#rv{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.8);cursor:pointer}
+#rv[hidden]{display:none}
+#rv img{display:block;max-width:min(100%,700px);max-height:86vh;border-radius:14px;border:5px solid var(--or);background:#000;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+</style>
+<div id="rv" hidden role="alert" aria-label="Ruthvik photo. Tap to close."><img id="rvImg" alt="Ruthvik"></div>
+
 <div id="sal" hidden role="alert" aria-label="Archit Manning salutes you. Tap to close.">
  <div class="rays"></div><div class="chakra"></div>
  <div id="salStage"></div>
@@ -267,7 +298,7 @@ const ALL=R.flatMap(([lv,n,p,rs])=>rs.map(r=>({id:r[0],t:r[1],d:r[2],pen:r[3],on
 const K='rfd-state-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let L={team:'T',oth:true,c:{},nm:''},hadLocal=false;
+let L={team:'T',sho:false,c:{},nm:''},hadLocal=false;
 try{const s=JSON.parse(localStorage.getItem(K));if(s&&s.c){L=Object.assign(L,s);hadLocal=true}}catch(e){}
 let dev='';try{dev=localStorage.getItem('rfd-dev')||'';if(!dev){dev=Math.random().toString(36).slice(2,12);localStorage.setItem('rfd-dev',dev)}}catch(e){dev=Math.random().toString(36).slice(2,12)}
 const saveL=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch(e){}};
@@ -278,11 +309,11 @@ function live(on,t){const e=$('live');e.classList.toggle('on',!!on);e.title=t;co
 const board=$('board');
 function draw(){
  const tm=L.team;
- $('oth').checked=L.oth;
+ $('oth').checked=L.sho;
  board.innerHTML=R.map(([lv,name,p,rs])=>{
-  const rows=rs.map(r=>ALL.find(x=>x.id===r[0])).filter(x=>L.oth||x.d===tm||x.d==='A').map(x=>{
-   const g=group(x.id),y=L.c[x.id]||0,mineRule=x.d===tm||x.d==='A';
-   return `<li class="${g?'hit':''} ${mineRule?'':'off'}"><button class="go" data-id="${x.id}" aria-label="${esc(x.t)}. Counted ${g} times."><span class="ct">${g||''}</span><span><strong>${esc(x.t)}</strong><span class="meta"><span class="who ${x.d}">${WHO[x.d]}</span>${esc(x.pen)}${x.once?' · once':''}${y?`<span class="you">· you logged ${y}</span>`:''}</span></span></button><button class="minus" data-dec="${x.id}" aria-label="Undo my last tap" ${y?'':'disabled'}>−</button></li>`;
+  const rows=rs.map(r=>ALL.find(x=>x.id===r[0])).filter(x=>L.sho||x.d===tm||x.d==='A').map(x=>{
+   const y=L.c[x.id]||0,mineRule=x.d===tm||x.d==='A';
+   return `<li class="${y?'hit':''} ${mineRule?'':'off'}"><button class="go" data-id="${x.id}" aria-label="${esc(x.t)}. You tapped ${y} times."><span class="ct">${y||''}</span><span><strong>${esc(x.t)}</strong><span class="meta"><span class="who ${x.d}">${WHO[x.d]}</span>${esc(x.pen)}${x.once?' · once':''}</span></span></button><button class="minus" data-dec="${x.id}" aria-label="Take one off" ${y?'':'disabled'}>−</button></li>`;
   }).join('');
   return rows?`<section class="tier"><h2>${name} <span>${p} pt${p>1?'s':''}</span></h2><ul>${rows}</ul></section>`:'';
  }).join('');
@@ -303,15 +334,15 @@ function drawCrew(){
   tp.forEach(p=>{const s=document.createElement('span');if(p.me)s.className='me';s.textContent=p.nm+(p.me?' (you)':'');w.appendChild(s)});
  }
  const me=$('me');me.innerHTML='';
- me.append(L.nm?'You\'re playing as ':'You haven\'t joined yet. ');
- if(L.nm){const b=document.createElement('b');b.textContent=L.nm;me.append(b,'. ')}
- const c=document.createElement('button');c.type='button';c.className='lnk';c.textContent=L.nm?'Change name or side':'Join the game';c.onclick=()=>{room.close();openWel()};me.append(c);
+ if(L.nm){const b=document.createElement('b');b.textContent=L.nm;const t=document.createElement('span');t.className='who '+L.team;t.textContent=L.team==='I'?'Blue Turf Bums':'Texas fan';const l=document.createElement('span');l.append('Playing as ',b,t);me.append(l)}
+ else{const l=document.createElement('span');l.textContent='You haven\'t joined yet';me.append(l)}
+ const c=document.createElement('button');c.type='button';c.className='lnk';c.textContent=L.nm?'Edit team':'Join the game';c.onclick=()=>{room.close();openWel()};me.append(c);
 }
 // ===== Archit Manning salute =====
-// Image: assets/archit_manning_face.jpg · Track: assets/mundian-to-bach-ke-snippet.mp3
+// Image: assets/archit_manning_face.jpg · Track: assets/mundian-to-bach-ke-snippet.m4a
 // If either fails to load, a 🫡 and a synthesized dhol beat stand in.
 const SALUTE=new Set(['a22']),SAL_MS=5000,SAL_MAX=12000;
-const sal=$('sal'),salAud=new Audio('assets/mundian-to-bach-ke-snippet.mp3');salAud.preload='auto';
+const sal=$('sal'),salAud=new Audio('assets/mundian-to-bach-ke-snippet.m4a');salAud.preload='auto';
 const SAL_IMG='assets/archit_manning_face.jpg';new Image().src=SAL_IMG;
 let salT=0,ac=null;
 function dhol(){
@@ -323,6 +354,7 @@ function dhol(){
  [0,.18,.36,.54].forEach(d=>{const o=ac.createOscillator(),v=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(466,t0+d);v.gain.setValueAtTime(.12,t0+d);v.gain.exponentialRampToValueAtTime(.001,t0+d+.16);o.connect(v).connect(out);o.start(t0+d);o.stop(t0+d+.17)});
 }
 function salute(){
+ if(L.mute)return;
  sal.querySelectorAll('.pt').forEach(p=>p.remove());
  for(let i=0;i<34;i++){const big=i<10,p=document.createElement('span');p.className=big?'pt big':'pt';p.textContent=big?'🫡':['🌼','🪔','💥','🔥'][i%4];p.style.left=(Math.random()*95-5)+'vw';p.style.animationDuration=(big?1.8:1.2)+Math.random()*1.8+'s';p.style.animationDelay=(-Math.random()*2)+'s';sal.appendChild(p)}
  // Fresh elements every time so the slam-in and shake always restart.
@@ -335,6 +367,27 @@ function salute(){
 function salClose(){clearTimeout(salT);sal.hidden=true;salAud.pause()}
 sal.onclick=salClose;salAud.onended=salClose;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sal.hidden)salClose()});
+// ===== Ruthvik photo pop-ups =====
+// Texas TDs show a UT photo; any other tap has a 10% chance of a random one.
+// Each photo plays a random clip and closes when the clip ends (3s if it can't play).
+const RV_UT=[1,2,3,4].map(n=>`assets/rv/ut/0${n}.jpg`);
+const RV_ALL=RV_UT.concat([1,2,3,4,5,6,7,8,9,10,11].map(n=>`assets/rv/funny/${String(n).padStart(2,'0')}.jpg`));
+const RV_AUD=['django_2','mo_bamba','texas_1','texas_2','the_eyes_of_texas_snippet'].map(n=>`assets/rv/audio/${n}.m4a`);
+const TD=new Set(['a12','c2']),RV_CHANCE=.1,RV_MS=3000,RV_MAX=15000;
+RV_UT.forEach(u=>{new Image().src=u});
+const rv=$('rv'),rvImg=$('rvImg'),rvAud=new Audio();rvAud.preload='auto';
+let rvT=0,rvN=0,rvLast='',rvLastA='';
+const pick=(list,last)=>{let u;do{u=list[Math.floor(Math.random()*list.length)]}while(list.length>1&&u===last);return u};
+function rvShow(list){
+ if(L.mute)return;
+ rvLast=pick(list,rvLast);rvImg.src=rvLast;rv.hidden=false;clearTimeout(rvT);
+ rvLastA=pick(RV_AUD,rvLastA);rvAud.src=rvLastA;
+ const n=++rvN;
+ rvAud.play().then(()=>{if(n===rvN)rvT=setTimeout(rvClose,RV_MAX)}).catch(()=>{if(n===rvN&&!rv.hidden)rvT=setTimeout(rvClose,RV_MS)});
+}
+function rvClose(){clearTimeout(rvT);rv.hidden=true;rvAud.pause()}
+rv.onclick=rvClose;rvAud.onended=rvClose;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!rv.hidden)rvClose()});
 let busy=false,dirty=false;
 async function push(){
  saveL();
@@ -347,12 +400,14 @@ async function push(){
 }
 board.addEventListener('click',e=>{
  const g=e.target.closest('[data-id]'),d=e.target.closest('[data-dec]');let id;
- if(g){id=g.dataset.id;const x=ALL.find(q=>q.id===id);const v=(L.c[id]||0)+1;L.c[id]=x.once?Math.min(1,v):v;if(SALUTE.has(id))salute()}
+ if(g){id=g.dataset.id;const x=ALL.find(q=>q.id===id);const v=(L.c[id]||0)+1;L.c[id]=x.once?Math.min(1,v):v;if(SALUTE.has(id))salute();else if(TD.has(id))rvShow(RV_UT);else if(Math.random()<RV_CHANCE)rvShow(RV_ALL)}
  else if(d){id=d.dataset.dec;L.c[id]=Math.max(0,(L.c[id]||0)-1)}
  else return;
  draw();push();
 });
-$('oth').onchange=e=>{L.oth=e.target.checked;saveL();draw()};
+const mu=$('mute');mu.checked=!!L.mute;
+mu.onchange=()=>{L.mute=mu.checked;saveL();if(L.mute){salClose();rvClose()}};
+$('oth').onchange=e=>{L.sho=e.target.checked;saveL();draw()};
 const room=$('room');
 $('live').onclick=()=>room.showModal();
 $('roomX').onclick=()=>room.close();
@@ -362,22 +417,27 @@ const dlg=$('dlg'),wel=$('wel'),picks=[...document.querySelectorAll('.pick butto
 let pickT=L.team;
 const setPick=t=>{pickT=t;picks.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))};
 picks.forEach(b=>b.onclick=()=>setPick(b.dataset.t));
-function openWel(){const first=!L.nm;nm.value=L.nm||'';setPick(L.team);$('nmErr').hidden=true;$('welX').hidden=first;$('welGo').textContent=first?'Save and see the rules':'Save';wel.showModal()}
+function openWel(){if(wel.open)return;const first=!L.nm;nm.value=L.nm||'';setPick(L.team);$('nmErr').hidden=true;$('welX').hidden=first;$('welGo').textContent=first?'Save and start playing':'Save';wel.showModal()}
 wel.addEventListener('cancel',e=>{if(!L.nm)e.preventDefault()});
 wel.addEventListener('close',()=>{if(!L.nm)setTimeout(openWel)});
 wel.addEventListener('click',e=>{if(e.target===wel&&L.nm)wel.close()});
 $('welX').onclick=()=>wel.close();
-$('jf').onsubmit=e=>{e.preventDefault();const v=nm.value.trim().slice(0,24);if(!v){$('nmErr').hidden=false;nm.focus();return}const first=!L.nm;L.nm=v;L.team=pickT;saveL();wel.close();draw();push();if(first)dlg.showModal()};
-$('info').onclick=()=>dlg.showModal();
+$('jf').onsubmit=e=>{e.preventDefault();const v=nm.value.trim().slice(0,24);if(!v){$('nmErr').hidden=false;nm.focus();return}const first=!L.nm;L.nm=v;L.team=pickT;saveL();wel.close();draw();push()};
+// New players read the rules first; closing them (any way) opens the profile.
+function openRules(){if(dlg.open)return;$('dlgOk').textContent=L.nm?'Got it':'Got it, make my profile';dlg.showModal()}
+dlg.addEventListener('close',()=>{if(!L.nm)openWel()});
+$('info').onclick=openRules;
 $('dlgX').onclick=$('dlgOk').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-const rb=$('reset');let armed=0;
+const rb=$('reset');let armed=0,armT=0;
+const disarm=()=>{clearTimeout(armT);armed=0;rb.classList.remove('armed');rb.textContent='↻ Clear my taps'};
 rb.onclick=()=>{
- if(!armed){armed=1;rb.textContent='Tap again to clear';setTimeout(()=>{armed=0;rb.textContent='Clear my taps'},3000);return}
- L.c={};armed=0;rb.textContent='Clear my taps';draw();push();
+ // First tap warns; a second tap within 4 seconds clears.
+ if(!armed){armed=1;rb.classList.add('armed');rb.textContent='Tap again · can\'t undo';armT=setTimeout(disarm,4000);return}
+ L.c={};disarm();draw();push();
 };
 draw();
-if(!L.nm)openWel();
+if(!L.nm)openRules();
 try{
  if(!window.firebase||!FIREBASE_CONFIG.databaseURL)throw new Error('config');
  firebase.initializeApp(FIREBASE_CONFIG);
