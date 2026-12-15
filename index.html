@@ -58,21 +58,6 @@ header h1{padding-right:90px}
 </header>
 
 <style>
-.join{padding:16px 16px 0}
-.join form{background:var(--card);border:2px solid var(--or);border-radius:14px;padding:14px 16px}
-.join h2{font-size:22px;margin:0 0 4px}
-.join p{margin:0 0 10px;color:var(--mute);font-size:15px}
-.jrow{display:flex;flex-wrap:wrap;gap:8px}
-.jrow input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;flex:1;min-width:180px}
-.jrow button{border:0;border-radius:8px;background:var(--or);color:#fff;font-weight:800;padding:10px 22px;min-height:44px}
-</style>
-<section class="join" id="join"><div class="wrap"><form id="jf">
- <h2>Join the game</h2>
- <p>Add your name to join the shared scoreboard. Until you save it, your taps stay on this phone only.</p>
- <div class="jrow"><input id="nm" maxlength="24" autocomplete="nickname" placeholder="Your name" aria-label="Your name"><button type="submit">Save</button></div>
-</form></div></section>
-
-<style>
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border-radius:12px;padding:4px}
 .seg button{min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:600}
@@ -136,25 +121,45 @@ li.hit .ct{background:var(--or);border-color:var(--or);color:#fff}
 </div></section>
 
 <style>
-#dlg{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);font-size:17px;line-height:1.55}
-#dlg::backdrop{background:rgba(0,0,0,.6)}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);font-size:17px;line-height:1.55}
+dialog::backdrop{background:rgba(0,0,0,.6)}
 .dh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--or);color:#fff;padding:12px 12px 12px 20px}
 .dh h2{margin:0;font-size:24px}
 .x{border:0;border-radius:50%;width:44px;height:44px;background:rgba(0,0,0,.25);color:#fff;font-size:20px}
 .db{padding:4px 20px 20px}
-#dlg h3{font-family:Graduate,Georgia,serif;font-weight:400;font-size:20px;margin:20px 0 8px}
-#dlg ol,#dlg ul{display:block;padding-left:22px;margin:0}
-#dlg li{display:list-item;background:none;border:0;border-radius:0;overflow:visible;margin:0 0 10px}
+dialog h3{font-family:Graduate,Georgia,serif;font-weight:400;font-size:20px;margin:20px 0 8px}
+dialog ol,dialog ul{display:block;padding-left:22px;margin:0}
+dialog li{display:list-item;background:none;border:0;border-radius:0;overflow:visible;margin:0 0 10px}
 .pl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;background:var(--card);border-radius:10px;padding:10px 14px}
 .pl b{text-align:right}
 .ok{width:100%;margin-top:18px;min-height:48px;border:0;border-radius:10px;background:var(--or);color:#fff;font-weight:800}
+.lead{margin:16px 0 0}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick button{min-height:56px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-weight:800;padding:8px}
+.pick button[data-t=T][aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+.pick button[data-t=I][aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+#nm{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:48px}
+.err{margin:6px 0 0;color:light-dark(#b00020,#ff8a80);font-size:15px}
 </style>
+<dialog id="wel" aria-labelledby="welT">
+ <div class="dh"><h2 id="welT">Ruthvik's Final Drive</h2><button class="x" id="welX" type="button" aria-label="Close">✕</button></div>
+ <form class="db" id="jf">
+  <p class="lead">Texas vs Boise State. Pick your side and add your name to join the shared scoreboard.</p>
+  <h3>Who are you rooting for?</h3>
+  <div class="pick" role="group" aria-label="Who are you rooting for"><button type="button" data-t="T">Texas fan 🤘</button><button type="button" data-t="I">Blue Turf Bums</button></div>
+  <h3><label for="nm">Your name</label></h3>
+  <input id="nm" maxlength="24" autocomplete="nickname" placeholder="So the crew knows who you are">
+  <p class="err" id="nmErr" hidden>Add your name to continue.</p>
+  <button class="ok" id="welGo" type="submit">Save and see the rules</button>
+ </form>
+</dialog>
+
 <dialog id="dlg" aria-labelledby="dlgT">
  <div class="dh"><h2 id="dlgT">How it works</h2><button class="x" id="dlgX" type="button" aria-label="Close">✕</button></div>
  <div class="db">
   <h3>Playing</h3>
   <ol>
-   <li><b>Pick your side</b>: Texas fan or Blue Turf Bums.</li>
+   <li><b>Pick your side</b>: Texas fan or Blue Turf Bums. You can switch any time with the toggle at the top.</li>
    <li><b>Tap a rule when it happens.</b> Tap again each time it happens again. The − button undoes your last tap.</li>
    <li><b>Drink what the rule says.</b> The colored tag shows who drinks: Texas fans, Blue Turf Bums, Everyone, or Ruthvik.</li>
   </ol>
@@ -267,7 +272,6 @@ function draw(){
  const s=scores();$('sTx').textContent=s.t;$('sIr').textContent=s.i;$('sRu').textContent=s.r;
  drawCrew();
 }
-let editing=false;
 function drawCrew(){
  const ppl=Object.keys(others).filter(k=>others[k]&&String(others[k].nm||'').trim()).map(k=>({team:others[k].team==='I'?'I':'T',nm:String(others[k].nm).trim().slice(0,24),me:false}));
  if(L.nm)ppl.push({team:L.team,nm:L.nm,me:true});
@@ -277,13 +281,11 @@ function drawCrew(){
  const w=$('who');w.innerHTML='';
  if(!ppl.length){const s=document.createElement('p');s.textContent='Nobody has joined yet.';w.appendChild(s)}
  ppl.forEach(p=>{const s=document.createElement('span');s.className=p.team;s.textContent=p.nm+(p.me?' (you)':'')+(p.team==='I'?' · Blue Turf Bums':' · Texas');w.appendChild(s)});
- $('join').hidden=!!L.nm&&!editing;
  const me=$('me');me.innerHTML='';
  me.append(L.nm?'You\'re playing as ':'You haven\'t joined yet. ');
  if(L.nm){const b=document.createElement('b');b.textContent=L.nm;me.append(b,'. ')}
- const c=document.createElement('button');c.type='button';c.className='lnk';c.textContent=L.nm?'Change name':'Add your name';c.onclick=openJoin;me.append(c);
+ const c=document.createElement('button');c.type='button';c.className='lnk';c.textContent=L.nm?'Change name or side':'Join the game';c.onclick=openWel;me.append(c);
 }
-function openJoin(){editing=true;nm.value=L.nm||'';drawCrew();$('join').scrollIntoView({behavior:'smooth',block:'start'});nm.focus({preventScroll:true})}
 let busy=false,dirty=false;
 async function push(){
  saveL();
@@ -305,8 +307,16 @@ $('mTx').onclick=()=>{L.team='T';draw();push()};
 $('mIr').onclick=()=>{L.team='I';draw();push()};
 $('mine').onchange=e=>{L.only=e.target.checked;saveL();draw()};
 const nm=$('nm');nm.value=L.nm||'';
-$('jf').onsubmit=e=>{e.preventDefault();const v=nm.value.trim().slice(0,24);if(!v){nm.focus();return}L.nm=v;editing=false;nm.blur();saveL();draw();push()};
-const dlg=$('dlg');
+const dlg=$('dlg'),wel=$('wel'),picks=[...document.querySelectorAll('.pick button')];
+let pickT=L.team;
+const setPick=t=>{pickT=t;picks.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))};
+picks.forEach(b=>b.onclick=()=>setPick(b.dataset.t));
+function openWel(){const first=!L.nm;nm.value=L.nm||'';setPick(L.team);$('nmErr').hidden=true;$('welX').hidden=first;$('welGo').textContent=first?'Save and see the rules':'Save';wel.showModal()}
+wel.addEventListener('cancel',e=>{if(!L.nm)e.preventDefault()});
+wel.addEventListener('close',()=>{if(!L.nm)setTimeout(openWel)});
+wel.addEventListener('click',e=>{if(e.target===wel&&L.nm)wel.close()});
+$('welX').onclick=()=>wel.close();
+$('jf').onsubmit=e=>{e.preventDefault();const v=nm.value.trim().slice(0,24);if(!v){$('nmErr').hidden=false;nm.focus();return}const first=!L.nm;L.nm=v;L.team=pickT;saveL();wel.close();draw();push();if(first)dlg.showModal()};
 $('info').onclick=()=>dlg.showModal();
 $('dlgX').onclick=$('dlgOk').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
@@ -316,6 +326,7 @@ rb.onclick=()=>{
  L.c={};armed=0;rb.textContent='Clear my taps';draw();push();
 };
 draw();
+if(!L.nm)openWel();
 try{
  if(!window.firebase||!FIREBASE_CONFIG.databaseURL)throw new Error('config');
  firebase.initializeApp(FIREBASE_CONFIG);
