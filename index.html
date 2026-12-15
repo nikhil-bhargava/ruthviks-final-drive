@@ -26,10 +26,11 @@ header{background:var(--or);color:#fff;padding:26px 16px 20px;background-image:r
 header h1{font-size:clamp(30px,7vw,50px);line-height:1.05;margin:0 0 6px}
 header p{margin:0;opacity:.92}
 header .wrap{position:relative}
-.live{position:absolute;top:-10px;right:0;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.3);border-radius:20px;padding:4px 10px;font-size:13px;font-weight:600}
-.live i{width:9px;height:9px;border-radius:50%;background:#bbb}
+.live{position:absolute;top:-14px;right:-6px;display:flex;align-items:center;gap:7px;border:0;background:rgba(0,0,0,.3);color:#fff;border-radius:20px;padding:8px 12px;min-height:40px;font-size:14px;font-weight:600}
+.live:focus-visible{outline-color:#fff}
+.live i{width:9px;height:9px;border-radius:50%;background:#bbb;flex:none}
 .live.on i{background:#3ddc84;box-shadow:0 0 0 3px rgba(61,220,132,.3)}
-header h1{padding-right:90px}
+header h1{padding-right:120px}
 .sb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin-top:18px}
 .vs{font-family:Graduate,serif;font-size:18px;opacity:.85}
 .tile{background:rgba(0,0,0,.3);border-radius:14px;padding:14px 10px;text-align:center;align-self:stretch}
@@ -45,9 +46,9 @@ header h1{padding-right:90px}
 </style>
 <header>
  <div class="wrap">
-  <div class="live" id="live" title="Connecting scoreboard…"><i></i><span id="liveT">Connecting</span></div>
+  <button class="live" id="live" type="button" title="Connecting scoreboard…" aria-haspopup="dialog"><i></i><span id="liveT">Connecting</span></button>
   <h1>Ruthvik's Final Drive</h1>
-  <p>Texas vs Boise State · Tap a rule when it happens. Lowest score wins 🤘</p>
+  <p>Texas vs Boise State · Tap a rule when it happens. Lowest (or highest?) score wins 🤘</p>
   <div class="sb">
    <div class="tile"><span class="n" id="sTx">0</span><span class="l">Texas fans</span><small id="cTx">points each</small><div class="ru">🤵 Ruthvik <b id="sRu">0</b></div></div>
    <div class="vs">vs</div>
@@ -59,11 +60,7 @@ header h1{padding-right:90px}
 
 <style>
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border-radius:12px;padding:4px}
-.seg button{min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:600}
-#mTx[aria-pressed=true]{background:var(--or);color:#fff}
-#mIr[aria-pressed=true]{background:var(--blue);color:#fff}
-.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--mute)}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 .tools label{display:flex;gap:6px;align-items:center}
 .tools input{width:20px;height:20px;accent-color:var(--or)}
 .why{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:light-dark(#fff3e8,#3a2216);font-size:14px;color:var(--ink)}
@@ -71,11 +68,7 @@ header h1{padding-right:90px}
 </style>
 <div class="bar">
  <div class="wrap">
-  <div class="seg" role="group" aria-label="Who are you rooting for">
-   <button id="mTx" aria-pressed="true">Texas fan 🤘</button>
-   <button id="mIr" aria-pressed="false">Blue Turf Bums</button>
-  </div>
-  <div class="tools"><label><input type="checkbox" id="mine"> Only rules that make me drink</label><button id="info" type="button">ⓘ How it works</button></div>
+  <div class="tools"><label><input type="checkbox" id="oth"> Show the other team's rules</label><button id="info" type="button">ⓘ How it works</button></div>
   <p class="why" id="why" hidden></p>
  </div>
 </div>
@@ -103,24 +96,6 @@ li.hit .ct{background:var(--or);border-color:var(--or);color:#fff}
 <main><div class="wrap" id="board"></div></main>
 
 <style>
-.crew{padding:0 16px 40px}
-.crew h2{font-size:22px;margin:10px 0 8px}
-.crew p{color:var(--mute);font-size:14px;margin:0 0 6px}
-#who{display:flex;flex-wrap:wrap;gap:6px}
-#who span{border-radius:20px;padding:4px 10px;font-size:14px;background:var(--card);border:1px solid var(--line)}
-#who span.I{border-color:var(--blt)}#who span.T{border-color:var(--or)}
-#me{margin-top:12px;color:var(--ink)}
-.lnk{background:none;border:0;padding:8px 4px;min-height:44px;color:var(--or);font-weight:600;text-decoration:underline}
-.clr{margin-top:8px;background:none;border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;color:var(--mute)}
-</style>
-<section class="crew"><div class="wrap">
- <h2>In the room</h2>
- <div id="who"></div>
- <p id="me"></p>
- <button id="reset" class="clr">Clear my taps</button>
-</div></section>
-
-<style>
 dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);font-size:17px;line-height:1.55}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 .dh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--or);color:#fff;padding:12px 12px 12px 20px}
@@ -140,7 +115,24 @@ dialog li{display:list-item;background:none;border:0;border-radius:0;overflow:vi
 .pick button[data-t=I][aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 #nm{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:48px}
 .err{margin:6px 0 0;color:light-dark(#b00020,#ff8a80);font-size:15px}
+.ppl{display:flex;flex-wrap:wrap;gap:8px}
+.ppl span{border-radius:20px;padding:6px 12px;font-size:16px;background:var(--card);border:2px solid var(--or)}
+.ppl.I span{border-color:var(--blt)}
+.ppl .none{border:0;background:none;padding:0;color:var(--mute)}
+.ppl span.me{font-weight:800}
+.mebox{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.mebox p{margin:0}
+.lnk{background:none;border:0;padding:8px 0;min-height:44px;color:light-dark(var(--or),#ff9a4d);font-weight:700;text-decoration:underline}
+.clr{display:block;margin-top:6px;background:none;border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;color:var(--mute)}
 </style>
+<dialog id="room" aria-labelledby="roomT">
+ <div class="dh"><h2 id="roomT">In the room</h2><button class="x" id="roomX" type="button" aria-label="Close">✕</button></div>
+ <div class="db">
+  <h3>Texas fans</h3><div class="ppl T" id="pT"></div>
+  <h3>Blue Turf Bums</h3><div class="ppl I" id="pI"></div>
+  <div class="mebox"><p id="me"></p><button id="reset" class="clr" type="button">Clear my taps</button></div>
+ </div>
+</dialog>
 <dialog id="wel" aria-labelledby="welT">
  <div class="dh"><h2 id="welT">Ruthvik's Final Drive</h2><button class="x" id="welX" type="button" aria-label="Close">✕</button></div>
  <form class="db" id="jf">
@@ -159,7 +151,7 @@ dialog li{display:list-item;background:none;border:0;border-radius:0;overflow:vi
  <div class="db">
   <h3>Playing</h3>
   <ol>
-   <li><b>Pick your side</b>: Texas fan or Blue Turf Bums. You can switch any time with the toggle at the top.</li>
+   <li><b>Pick your side</b>: Texas fan or Blue Turf Bums. To switch later, tap the people count at the top.</li>
    <li><b>Tap a rule when it happens.</b> Tap again each time it happens again. The − button undoes your last tap.</li>
    <li><b>Drink what the rule says.</b> The colored tag shows who drinks: Texas fans, Blue Turf Bums, Everyone, or Ruthvik.</li>
   </ol>
@@ -169,7 +161,7 @@ dialog li{display:list-item;background:none;border:0;border-radius:0;overflow:vi
    <li><b>Scores are per fan.</b> Each number is the points every fan on that side has drunk.</li>
    <li><b>Ruthvik's total</b> is the Texas fan points plus the groom rules.</li>
    <li>Rules marked <b>once</b> only count one time.</li>
-   <li><b>Lowest score wins.</b></li>
+   <li><b>Lowest (or highest 🤪) score wins.</b></li>
   </ul>
   <h3>Points</h3>
   <div class="pl"><span>🍺 Drink</span><b>1 pt</b><span>⏱️ 5-second chug</span><b>2 pts</b><span>🍻 10-second chug</span><b>3 pts</b><span>🥃 Shot</span><b>4 pts</b><span>🏁 Finish your drink</span><b>5 pts</b></div>
@@ -183,11 +175,11 @@ dialog li{display:list-item;background:none;border:0;border-radius:0;overflow:vi
 #sal .rays{position:absolute;left:50%;top:50%;width:300vmax;height:300vmax;margin:-150vmax 0 0 -150vmax;background:repeating-conic-gradient(#ff9933 0 10deg,#fff 10deg 20deg,#138808 20deg 30deg,#fff 30deg 40deg);animation:salSpin 1.6s linear infinite;opacity:.85}
 #sal .chakra{position:absolute;left:50%;top:50%;width:90vmin;height:90vmin;margin:-45vmin 0 0 -45vmin;border-radius:50%;border:2vmin solid #000080;background:repeating-conic-gradient(#000080 0 2deg,transparent 2deg 15deg);opacity:.35;animation:salSpin .9s linear infinite reverse}
 .sal-in{position:relative;display:grid;justify-items:center;gap:2vmin;padding:16px;animation:salShake .12s linear infinite}
-#salImg,.sal-fb{width:min(58vmin,360px);height:min(58vmin,360px);border-radius:50%;object-fit:cover;border:10px solid #ff9933;box-shadow:0 0 0 10px #fff,0 0 0 20px #138808,0 0 60px 30px rgba(255,215,0,.9);background:#fff;animation:salSlam .55s cubic-bezier(.2,1.6,.4,1) both,salBob .5s .55s ease-in-out infinite alternate}
-.sal-fb{display:grid;place-items:center;font-size:min(36vmin,220px)}
-.sal-t{margin:0;text-align:center;font:400 clamp(34px,10vw,92px)/.95 Graduate,Impact,sans-serif;color:#fff;-webkit-text-stroke:3px #000080;text-shadow:5px 5px 0 #ff9933,10px 10px 0 #138808,0 0 30px gold;letter-spacing:.02em;animation:salZoom .5s .2s cubic-bezier(.2,1.8,.4,1) both}
+#salImg{width:min(84vw,58vh,560px);height:min(84vw,58vh,560px);border-radius:50%;object-fit:cover;border:10px solid #ff9933;box-shadow:0 0 0 10px #fff,0 0 0 20px #138808,0 0 60px 30px rgba(255,215,0,.9);background:#fff;animation:salSlam .55s cubic-bezier(.2,1.6,.4,1) both,salBob .5s .55s ease-in-out infinite alternate}
+.sal-t{margin:0;text-align:center;font:400 clamp(30px,9vw,80px)/.95 Graduate,Impact,sans-serif;color:#fff;-webkit-text-stroke:3px #000080;text-shadow:5px 5px 0 #ff9933,10px 10px 0 #138808,0 0 30px gold;letter-spacing:.02em;animation:salZoom .5s .2s cubic-bezier(.2,1.8,.4,1) both}
 .sal-t span{display:block;font-size:.72em;color:#ffd700;animation:salPulse .3s .7s ease-in-out infinite alternate}
-#sal .pt{position:absolute;top:-10vh;font-size:clamp(28px,6vw,54px);animation:salFall linear infinite;pointer-events:none}
+#sal .pt{position:absolute;top:-15vh;font-size:clamp(28px,6vw,54px);animation:salFall linear infinite;pointer-events:none}
+#sal .pt.big{font-size:clamp(56px,13vw,110px);z-index:1}
 @keyframes salFlash{50%{background:#138808}}
 @keyframes salSpin{to{transform:rotate(360deg)}}
 @keyframes salShake{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-6px,4px) rotate(-1.5deg)}50%{transform:translate(5px,-5px) rotate(1.5deg)}75%{transform:translate(-4px,-3px) rotate(-1deg)}}
@@ -199,11 +191,7 @@ dialog li{display:list-item;background:none;border:0;border-radius:0;overflow:vi
 </style>
 <div id="sal" hidden role="alert" aria-label="Archit Manning salutes you. Tap to close.">
  <div class="rays"></div><div class="chakra"></div>
- <div class="sal-in">
-  <img id="salImg" src="assets/archit_manning_face.jpg" alt="Archit Manning">
-  <div class="sal-fb" id="salFb" hidden>🫡</div>
-  <p class="sal-t">ARCHIT MANNING<span>SALUTES YOU 🫡</span></p>
- </div>
+ <div id="salStage"></div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -238,9 +226,9 @@ const R=[
   ['a19','Arch called "generational" or "the future"','I','Drink'],
   ['a20','Ruthvik says "we" about Texas','R','Drink'],
   ['a21','Anyone mentions the wedding during a live play','R','Drink'],
-  ['a22','A group of brown UT students shown on the broadcast','A','Drink 🫡'],
  ]],
  [2,'5-second chug',2,[
+  ['a22','A group of brown UT students shown on the broadcast','A','5-sec chug 🫡'],
   ['b1','Announcer says "the Manning family"','A','5-sec chug'],
   ['b2','Matthew McConaughey or Glen Powell on screen','A',"Drink till he's off screen"],
   ['b3','Trick play: flea flicker, reverse pass, fake punt','A','5-sec chug'],
@@ -257,7 +245,7 @@ const R=[
   ['c4','Arch runs it in himself','I','10-sec chug'],
   ['c5','Onside kick attempt','A','10-sec chug'],
   ['c6','Texas trails by 14 or more','T','10-sec chug',1],
-  ['c7','Texas leads by 21 or more','I','10-sec chug',1],
+  ['c7','Texas leads by 14 or more','I','10-sec chug',1],
  ]],
  [4,'Shot',4,[
   ['d1','Announcer brings up the 2007 Fiesta Bowl / Statue of Liberty','A','Shot'],
@@ -279,21 +267,20 @@ const ALL=R.flatMap(([lv,n,p,rs])=>rs.map(r=>({id:r[0],t:r[1],d:r[2],pen:r[3],on
 const K='rfd-state-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let L={team:'T',only:true,c:{},nm:''},hadLocal=false;
+let L={team:'T',oth:true,c:{},nm:''},hadLocal=false;
 try{const s=JSON.parse(localStorage.getItem(K));if(s&&s.c){L=Object.assign(L,s);hadLocal=true}}catch(e){}
 let dev='';try{dev=localStorage.getItem('rfd-dev')||'';if(!dev){dev=Math.random().toString(36).slice(2,12);localStorage.setItem('rfd-dev',dev)}}catch(e){dev=Math.random().toString(36).slice(2,12)}
 const saveL=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch(e){}};
 let others={},ref=null,loaded=false;
 const group=id=>{let m=L.c[id]||0;for(const u in others){const c=others[u]&&others[u].c;m=Math.max(m,(c&&+c[id])||0)}return m};
 function scores(){let t=0,i=0,r=0;for(const x of ALL){const v=group(x.id)*x.p;if(x.d==='T'||x.d==='A')t+=v;if(x.d==='I'||x.d==='A')i+=v;if(x.d==='R')r+=v}return{t,i,r:t+r}}
-function live(on,t){const e=$('live');e.classList.toggle('on',!!on);e.title=t;$('liveT').textContent=on?'Live':'Offline';const w=$('why');w.hidden=!!on;w.textContent=on?'':t}
+function live(on,t){const e=$('live');e.classList.toggle('on',!!on);e.title=t;const w=$('why');w.hidden=!!on;w.textContent=on?'':t}
 const board=$('board');
 function draw(){
  const tm=L.team;
- $('mTx').setAttribute('aria-pressed',tm==='T');$('mIr').setAttribute('aria-pressed',tm==='I');
- $('mine').checked=L.only;
+ $('oth').checked=L.oth;
  board.innerHTML=R.map(([lv,name,p,rs])=>{
-  const rows=rs.map(r=>ALL.find(x=>x.id===r[0])).filter(x=>!L.only||x.d===tm||x.d==='A').map(x=>{
+  const rows=rs.map(r=>ALL.find(x=>x.id===r[0])).filter(x=>L.oth||x.d===tm||x.d==='A').map(x=>{
    const g=group(x.id),y=L.c[x.id]||0,mineRule=x.d===tm||x.d==='A';
    return `<li class="${g?'hit':''} ${mineRule?'':'off'}"><button class="go" data-id="${x.id}" aria-label="${esc(x.t)}. Counted ${g} times."><span class="ct">${g||''}</span><span><strong>${esc(x.t)}</strong><span class="meta"><span class="who ${x.d}">${WHO[x.d]}</span>${esc(x.pen)}${x.once?' · once':''}${y?`<span class="you">· you logged ${y}</span>`:''}</span></span></button><button class="minus" data-dec="${x.id}" aria-label="Undo my last tap" ${y?'':'disabled'}>−</button></li>`;
   }).join('');
@@ -308,20 +295,24 @@ function drawCrew(){
  const n={T:0,I:0};ppl.forEach(p=>n[p.team]++);
  $('cTx').textContent=`points each · ${n.T} fan${n.T!==1?'s':''}`;
  $('cIr').textContent=`points each · ${n.I} bum${n.I!==1?'s':''}`;
- const w=$('who');w.innerHTML='';
- if(!ppl.length){const s=document.createElement('p');s.textContent='Nobody has joined yet.';w.appendChild(s)}
- ppl.forEach(p=>{const s=document.createElement('span');s.className=p.team;s.textContent=p.nm+(p.me?' (you)':'')+(p.team==='I'?' · Blue Turf Bums':' · Texas');w.appendChild(s)});
+ if(loaded||!ref)$('liveT').textContent=`${ppl.length} in the room`;
+ for(const t of ['T','I']){
+  const w=$('p'+t);w.innerHTML='';
+  const tp=ppl.filter(p=>p.team===t);
+  if(!tp.length){const s=document.createElement('span');s.className='none';s.textContent='Nobody yet';w.appendChild(s)}
+  tp.forEach(p=>{const s=document.createElement('span');if(p.me)s.className='me';s.textContent=p.nm+(p.me?' (you)':'');w.appendChild(s)});
+ }
  const me=$('me');me.innerHTML='';
  me.append(L.nm?'You\'re playing as ':'You haven\'t joined yet. ');
  if(L.nm){const b=document.createElement('b');b.textContent=L.nm;me.append(b,'. ')}
- const c=document.createElement('button');c.type='button';c.className='lnk';c.textContent=L.nm?'Change name or side':'Join the game';c.onclick=openWel;me.append(c);
+ const c=document.createElement('button');c.type='button';c.className='lnk';c.textContent=L.nm?'Change name or side':'Join the game';c.onclick=()=>{room.close();openWel()};me.append(c);
 }
 // ===== Archit Manning salute =====
 // Image: assets/archit_manning_face.jpg · Track: assets/mundian-to-bach-ke-snippet.mp3
 // If either fails to load, a 🫡 and a synthesized dhol beat stand in.
 const SALUTE=new Set(['a22']),SAL_MS=5000,SAL_MAX=12000;
-const sal=$('sal'),salImg=$('salImg'),salAud=new Audio('assets/mundian-to-bach-ke-snippet.mp3');salAud.preload='auto';
-salImg.onerror=()=>{salImg.hidden=true;$('salFb').hidden=false};
+const sal=$('sal'),salAud=new Audio('assets/mundian-to-bach-ke-snippet.mp3');salAud.preload='auto';
+const SAL_IMG='assets/archit_manning_face.jpg';new Image().src=SAL_IMG;
 let salT=0,ac=null;
 function dhol(){
  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
@@ -333,8 +324,10 @@ function dhol(){
 }
 function salute(){
  sal.querySelectorAll('.pt').forEach(p=>p.remove());
- for(let i=0;i<28;i++){const p=document.createElement('span');p.className='pt';p.textContent=['🌼','🪔','💥','🔥','🫡','🌼'][i%6];p.style.left=Math.random()*100+'vw';p.style.animationDuration=(1.2+Math.random()*1.8)+'s';p.style.animationDelay=(-Math.random()*2)+'s';sal.appendChild(p)}
- sal.hidden=true;void sal.offsetWidth;sal.hidden=false;
+ for(let i=0;i<34;i++){const big=i<10,p=document.createElement('span');p.className=big?'pt big':'pt';p.textContent=big?'🫡':['🌼','🪔','💥','🔥'][i%4];p.style.left=(Math.random()*95-5)+'vw';p.style.animationDuration=(big?1.8:1.2)+Math.random()*1.8+'s';p.style.animationDelay=(-Math.random()*2)+'s';sal.appendChild(p)}
+ // Fresh elements every time so the slam-in and shake always restart.
+ $('salStage').innerHTML=`<div class="sal-in"><img id="salImg" src="${SAL_IMG}" alt="Archit Manning" onerror="this.remove()"><p class="sal-t">ARCHIT MANNING<span>SALUTES YOU 🫡</span></p></div>`;
+ sal.hidden=false;
  try{salAud.currentTime=0}catch(e){}
  clearTimeout(salT);
  salAud.play().then(()=>{salT=setTimeout(salClose,SAL_MAX)}).catch(()=>{dhol();salT=setTimeout(salClose,SAL_MS)});
@@ -359,9 +352,11 @@ board.addEventListener('click',e=>{
  else return;
  draw();push();
 });
-$('mTx').onclick=()=>{L.team='T';draw();push()};
-$('mIr').onclick=()=>{L.team='I';draw();push()};
-$('mine').onchange=e=>{L.only=e.target.checked;saveL();draw()};
+$('oth').onchange=e=>{L.oth=e.target.checked;saveL();draw()};
+const room=$('room');
+$('live').onclick=()=>room.showModal();
+$('roomX').onclick=()=>room.close();
+room.addEventListener('click',e=>{if(e.target===room)room.close()});
 const nm=$('nm');nm.value=L.nm||'';
 const dlg=$('dlg'),wel=$('wel'),picks=[...document.querySelectorAll('.pick button')];
 let pickT=L.team;
