@@ -26,7 +26,7 @@ header{background:var(--or);color:#fff;padding:26px 16px 20px;background-image:r
 header h1{font-size:clamp(30px,7vw,50px);line-height:1.05;margin:0 0 6px}
 header p{margin:0;opacity:.92}
 header .wrap{position:relative}
-.live{position:absolute;top:-14px;right:-6px;display:flex;align-items:center;gap:7px;border:0;background:rgba(0,0,0,.3);color:#fff;border-radius:20px;padding:8px 12px;min-height:40px;font-size:14px;font-weight:600}
+.live{position:absolute;top:calc((clamp(30px,7vw,50px)*1.05 - 40px)/2);right:-6px;display:flex;align-items:center;gap:7px;border:0;background:rgba(0,0,0,.3);color:#fff;border-radius:20px;padding:8px 12px;min-height:40px;font-size:14px;font-weight:600}
 .live:focus-visible{outline-color:#fff}
 .live i{width:9px;height:9px;border-radius:50%;background:#bbb;flex:none}
 .live.on i{background:#3ddc84;box-shadow:0 0 0 3px rgba(61,220,132,.3)}
@@ -137,7 +137,6 @@ dialog li{display:list-item;background:none;border:0;border-radius:0;overflow:vi
 .err{margin:6px 0 0;color:light-dark(#b00020,#ff8a80);font-size:15px}
 .side{margin:0 0 10px;color:var(--mute);font-size:15px}
 .pick+.side{margin:10px 0 0}
-.pick small{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:2px}
 .egg{margin:14px 0 0;padding:12px 14px;border-radius:10px;border-left:4px solid var(--or);background:light-dark(#fff3e8,#3a2216)}
 .ppl{display:flex;flex-wrap:wrap;gap:8px}
 .ppl span{border-radius:20px;padding:6px 12px;font-size:16px;background:var(--card);border:2px solid var(--or)}
@@ -160,7 +159,7 @@ dialog li{display:list-item;background:none;border:0;border-radius:0;overflow:vi
   <p class="lead">Pick your side and add your name to join the shared scoreboard.</p>
   <h3>Who are you rooting for?</h3>
   <p class="side">Your side decides which rules make you drink. Rules tagged <b>Everyone</b> hit both sides.</p>
-  <div class="pick" role="group" aria-label="Who are you rooting for"><button type="button" data-t="T">Hook 'Em 🤘<small>Drink when Texas messes up</small></button><button type="button" data-t="I">Blue Turf Bums 🍑<small>Drink when Texas does well</small></button></div>
+  <div class="pick" role="group" aria-label="Who are you rooting for"><button type="button" data-t="T">Hook 'Em 🤘</button><button type="button" data-t="I">Blue Turf Bums 🍑</button></div>
   <p class="side">Your side's score is the points each person on it has drunk. To switch later, tap Edit team at the top.</p>
   <h3><label for="nm">Your name</label></h3>
   <input id="nm" maxlength="24" autocomplete="nickname" placeholder="So the crew knows who you are">
