@@ -389,7 +389,24 @@ try{
  ref=firebase.database().ref('game');
  const timer=setTimeout(()=>live(0,'Scoreboard is slow to connect. Your taps are saved on this phone.'),10000);
  firebase.database().ref('.info/connected').on('value',s=>{if(loaded)live(!!s.val(),s.val()?'Scoreboard live':'Reconnecting… your taps are saved on this phone.')});
- ref.child('players').on('value',snap=>{
+ // game/round marks this game. Clearing the database deletes it; a new one is made,
+ // and every phone holding the old round forgets its saved name and taps.
+ let started=false;
+ const newRound=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const startPlayers=()=>{if(started)return;started=true;ref.child('players').on('value',onPlayers,onErr)};
+ ref.child('round').on('value',s=>{
+  const r=s.val();
+  if(!r){ref.child('round').transaction(c=>c||newRound()).catch(startPlayers);return}
+  if(L.round!==r){
+   const stale=L.round!==undefined||hadLocal;
+   if(stale){ref.child('players/'+dev).remove().catch(()=>{});L.c={};L.nm='';nm.value='';hadLocal=false}
+   L.round=r;saveL();
+   if(stale){draw();if(!wel.open){dlg.close();openWel()}}
+  }
+  startPlayers();
+ },startPlayers);
+ function onErr(){clearTimeout(timer);live(0,"Couldn't reach the scoreboard (check the database rules). Your taps are saved on this phone.")}
+ function onPlayers(snap){
   clearTimeout(timer);
   const all=snap.val()||{};const mine=all[dev];delete all[dev];others=all;
   if(!loaded){
@@ -399,7 +416,7 @@ try{
    live(1,'Scoreboard live');push();
   }
   draw();
- },err=>{clearTimeout(timer);live(0,"Couldn't reach the scoreboard (check the database rules). Your taps are saved on this phone.")});
+ }
 }catch(e){live(0,'Scoreboard not set up yet: the Firebase config is missing. Taps are saved on this phone.')}
 }
 </script>
