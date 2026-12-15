@@ -177,6 +177,35 @@ dialog li{display:list-item;background:none;border:0;border-radius:0;overflow:vi
  </div>
 </dialog>
 
+<style>
+#sal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:#ff9933;animation:salFlash .18s steps(1) infinite}
+#sal[hidden]{display:none}
+#sal .rays{position:absolute;left:50%;top:50%;width:300vmax;height:300vmax;margin:-150vmax 0 0 -150vmax;background:repeating-conic-gradient(#ff9933 0 10deg,#fff 10deg 20deg,#138808 20deg 30deg,#fff 30deg 40deg);animation:salSpin 1.6s linear infinite;opacity:.85}
+#sal .chakra{position:absolute;left:50%;top:50%;width:90vmin;height:90vmin;margin:-45vmin 0 0 -45vmin;border-radius:50%;border:2vmin solid #000080;background:repeating-conic-gradient(#000080 0 2deg,transparent 2deg 15deg);opacity:.35;animation:salSpin .9s linear infinite reverse}
+.sal-in{position:relative;display:grid;justify-items:center;gap:2vmin;padding:16px;animation:salShake .12s linear infinite}
+#salImg,.sal-fb{width:min(58vmin,360px);height:min(58vmin,360px);border-radius:50%;object-fit:cover;border:10px solid #ff9933;box-shadow:0 0 0 10px #fff,0 0 0 20px #138808,0 0 60px 30px rgba(255,215,0,.9);background:#fff;animation:salSlam .55s cubic-bezier(.2,1.6,.4,1) both,salBob .5s .55s ease-in-out infinite alternate}
+.sal-fb{display:grid;place-items:center;font-size:min(36vmin,220px)}
+.sal-t{margin:0;text-align:center;font:400 clamp(34px,10vw,92px)/.95 Graduate,Impact,sans-serif;color:#fff;-webkit-text-stroke:3px #000080;text-shadow:5px 5px 0 #ff9933,10px 10px 0 #138808,0 0 30px gold;letter-spacing:.02em;animation:salZoom .5s .2s cubic-bezier(.2,1.8,.4,1) both}
+.sal-t span{display:block;font-size:.72em;color:#ffd700;animation:salPulse .3s .7s ease-in-out infinite alternate}
+#sal .pt{position:absolute;top:-10vh;font-size:clamp(28px,6vw,54px);animation:salFall linear infinite;pointer-events:none}
+@keyframes salFlash{50%{background:#138808}}
+@keyframes salSpin{to{transform:rotate(360deg)}}
+@keyframes salShake{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-6px,4px) rotate(-1.5deg)}50%{transform:translate(5px,-5px) rotate(1.5deg)}75%{transform:translate(-4px,-3px) rotate(-1deg)}}
+@keyframes salSlam{from{transform:scale(6) rotate(-540deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes salBob{to{transform:scale(1.08) rotate(4deg)}}
+@keyframes salZoom{from{transform:scale(0) rotate(25deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes salPulse{to{transform:scale(1.15)}}
+@keyframes salFall{to{transform:translateY(125vh) rotate(720deg)}}
+</style>
+<div id="sal" hidden role="alert" aria-label="Archit Manning salutes you. Tap to close.">
+ <div class="rays"></div><div class="chakra"></div>
+ <div class="sal-in">
+  <img id="salImg" src="assets/archit_manning_face.jpg" alt="Archit Manning">
+  <div class="sal-fb" id="salFb" hidden>🫡</div>
+  <p class="sal-t">ARCHIT MANNING<span>SALUTES YOU 🫡</span></p>
+ </div>
+</div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
@@ -209,6 +238,7 @@ const R=[
   ['a19','Arch called "generational" or "the future"','I','Drink'],
   ['a20','Ruthvik says "we" about Texas','R','Drink'],
   ['a21','Anyone mentions the wedding during a live play','R','Drink'],
+  ['a22','A group of brown UT students shown on the broadcast','A','Drink 🫡'],
  ]],
  [2,'5-second chug',2,[
   ['b1','Announcer says "the Manning family"','A','5-sec chug'],
@@ -286,6 +316,32 @@ function drawCrew(){
  if(L.nm){const b=document.createElement('b');b.textContent=L.nm;me.append(b,'. ')}
  const c=document.createElement('button');c.type='button';c.className='lnk';c.textContent=L.nm?'Change name or side':'Join the game';c.onclick=openWel;me.append(c);
 }
+// ===== Archit Manning salute =====
+// Image: assets/archit_manning_face.jpg · Track: assets/mundian-to-bach-ke-snippet.mp3
+// If either fails to load, a 🫡 and a synthesized dhol beat stand in.
+const SALUTE=new Set(['a22']),SAL_MS=5000,SAL_MAX=12000;
+const sal=$('sal'),salImg=$('salImg'),salAud=new Audio('assets/mundian-to-bach-ke-snippet.mp3');salAud.preload='auto';
+salImg.onerror=()=>{salImg.hidden=true;$('salFb').hidden=false};
+let salT=0,ac=null;
+function dhol(){
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+ const t0=ac.currentTime+.05,out=ac.destination;
+ const hit=(t,f,d,g)=>{const o=ac.createOscillator(),v=ac.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.4,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(out);o.start(t);o.stop(t+d)};
+ const pat=[2,0,0,1,0,0,2,0,1,0,1,1,0,1,2,1];
+ for(let b=0;b<2;b++)pat.forEach((p,i)=>{if(p)hit(t0+(b*16+i)*.12,p===2?85:190,p===2?.35:.14,p===2?1:.55)});
+ [0,.18,.36,.54].forEach(d=>{const o=ac.createOscillator(),v=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(466,t0+d);v.gain.setValueAtTime(.12,t0+d);v.gain.exponentialRampToValueAtTime(.001,t0+d+.16);o.connect(v).connect(out);o.start(t0+d);o.stop(t0+d+.17)});
+}
+function salute(){
+ sal.querySelectorAll('.pt').forEach(p=>p.remove());
+ for(let i=0;i<28;i++){const p=document.createElement('span');p.className='pt';p.textContent=['🌼','🪔','💥','🔥','🫡','🌼'][i%6];p.style.left=Math.random()*100+'vw';p.style.animationDuration=(1.2+Math.random()*1.8)+'s';p.style.animationDelay=(-Math.random()*2)+'s';sal.appendChild(p)}
+ sal.hidden=true;void sal.offsetWidth;sal.hidden=false;
+ try{salAud.currentTime=0}catch(e){}
+ clearTimeout(salT);
+ salAud.play().then(()=>{salT=setTimeout(salClose,SAL_MAX)}).catch(()=>{dhol();salT=setTimeout(salClose,SAL_MS)});
+}
+function salClose(){clearTimeout(salT);sal.hidden=true;salAud.pause()}
+sal.onclick=salClose;salAud.onended=salClose;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sal.hidden)salClose()});
 let busy=false,dirty=false;
 async function push(){
  saveL();
@@ -298,7 +354,7 @@ async function push(){
 }
 board.addEventListener('click',e=>{
  const g=e.target.closest('[data-id]'),d=e.target.closest('[data-dec]');let id;
- if(g){id=g.dataset.id;const x=ALL.find(q=>q.id===id);const v=(L.c[id]||0)+1;L.c[id]=x.once?Math.min(1,v):v}
+ if(g){id=g.dataset.id;const x=ALL.find(q=>q.id===id);const v=(L.c[id]||0)+1;L.c[id]=x.once?Math.min(1,v):v;if(SALUTE.has(id))salute()}
  else if(d){id=d.dataset.dec;L.c[id]=Math.max(0,(L.c[id]||0)-1)}
  else return;
  draw();push();
