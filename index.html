@@ -173,7 +173,7 @@ dialog li{display:list-item;background:none;border:0;border-radius:0;overflow:vi
  <div class="db">
   <h3>Playing</h3>
   <ol>
-   <li><b>Pick your side.</b> Texas fans drink when Texas messes up. Blue Turf Bums drink when Texas does well. To switch later, tap Edit team at the top.</li>
+   <li><b>Pick your side.</b> Texas fans drink to celebrate and when Texas messes up. Blue Turf Bums mostly drink when Texas does well. To switch later, tap Edit team at the top.</li>
    <li><b>Tap a rule when it happens.</b> Tap again each time it happens again. Tapped by mistake? The − button takes one off. The numbers on the rules are your own taps.</li>
    <li><b>Drink what the rule says.</b> The colored tag shows who drinks: Texas fans, Blue Turf Bums, Everyone, or Ruthvik.</li>
   </ol>
@@ -236,30 +236,30 @@ const FIREBASE_CONFIG = {
 const R=[
  [1,'Drink',1,[
   ['a1','Arch does the shoulder twitch','A','Drink'],
-  ['a2','Arch gets sacked or the O-line holds','T','Drink'],
-  ['a3','Arch throws an interception','T','Drink'],
+  ['a2','Arch gets sacked or Texas is called for holding','T','Drink'],
   ['a4','Sark is shown squatting on the sideline','A','Drink'],
-  ['a5','Anyone (TV or the room) says "Texas is back"','I','Drink'],
+  ['a5','Announcer says "Texas is back"','I','Drink'],
   ['a6','Announcer mentions the new 24-team playoff','A','Drink'],
-  ['a7','Peyton, Archie or Eli named, or "Arch has NFL bloodlines"','I','Drink'],
+  ['a7','Manning family talk: Peyton, Archie, Eli, "the Manning family" or "NFL bloodlines"','I','Drink'],
   ['a8','A Manning shows up in a commercial','A','Drink'],
   ['a9','Bevo on screen','I','Drink'],
   ['a10',"Boise's blue turf gets mentioned",'T','Drink'],
   ['a11','Boise called a "Cinderella" or "giant killer"','T','Drink'],
   ['a12','Texas scores a touchdown','A','Drink'],
   ['a13','Boise State scores a touchdown','T','Drink'],
-  ['a14','Texas turns it over','T','Drink'],
+  ['a14','Texas turns it over (interception or fumble)','T','Drink'],
   ['a15','Boise State turns it over or gets sacked','I','Drink'],
-  ['a16','Horns Down shown on TV','T','Drink'],
   ['a17','Texas goes three-and-out','T','Drink'],
   ['a18','Boise State goes three-and-out','I','Drink'],
   ['a19','Arch called "generational" or "the future"','I','Drink'],
+  ['a23','Announcer brings up the Georgia loss','T','Drink'],
   ['a20','Ruthvik says "we" about Texas','R','Drink'],
-  ['a21','Anyone mentions the wedding during a live play','R','Drink'],
+  ['a21','Ruthvik mentions the wedding during a live play','R','Drink'],
+  ['a25','Ruthvik defends Arch after a bad play','A','Drink'],
+  ['a26','Ruthvik yells at Cam Coleman or the O-line','A','Drink'],
  ]],
  [2,'5-second chug',2,[
   ['a22','A group of brown UT students shown on the broadcast','A','5-sec chug 🫡'],
-  ['b1','Announcer says "the Manning family"','A','5-sec chug'],
   ['b2','Matthew McConaughey or Glen Powell on screen','A',"Drink till he's off screen"],
   ['b3','Trick play: flea flicker, reverse pass, fake punt','A','5-sec chug'],
   ['b4','Sark throws a challenge flag or chews out a ref on camera','T','5-sec chug'],
@@ -267,6 +267,11 @@ const R=[
   ['b6','Boise State rips off a 50+ yard play','T','5-sec chug'],
   ['b7','Texas settles for a field goal in the red zone','T','5-sec chug'],
   ['b8','Boise State turnover on downs','I','5-sec chug'],
+  ['a16','Horns Down shown on TV','T','5-sec chug'],
+  ['d1','Announcer brings up the 2007 Fiesta Bowl / Statue of Liberty','A','5-sec chug'],
+  ['a24','Colin Simmons gets a sack','I','5-sec chug'],
+  ['b9','Announcer mentions any former Boise State running back','T','5-sec chug'],
+  ['b10',"Announcer Dusty Dvoracek's Oklahoma days come up",'A','5-sec chug'],
  ]],
  [3,'10-second chug',3,[
   ['c1','Colin Simmons gets an excessive celebration penalty','A','10-sec chug'],
@@ -278,12 +283,11 @@ const R=[
   ['c7','Texas leads by 14 or more','I','10-sec chug',1],
  ]],
  [4,'Shot',4,[
-  ['d1','Announcer brings up the 2007 Fiesta Bowl / Statue of Liberty','A','Shot'],
   ['d2','A Cam Coleman target gets intercepted','R','Shot'],
   ['d3','Boise actually runs a Statue of Liberty','A','Shot'],
   ['d4','Texas gives up a safety','T','Shot'],
   ['d5','Game goes to overtime','A','Shot',1],
-  ['d6',"Ruthvik's fiancée texts or calls during the game",'R','Shot (or read it out loud)'],
+  ['d6',"Dom texts Ruthvik about the game",'R','Shot (or read it out loud)'],
  ]],
  [5,'Finish your drink',5,[
   ['e1','Boise State is leading at halftime','T','Finish',1],
@@ -310,8 +314,8 @@ function draw(){
  const tm=L.team;
  $('oth').checked=L.sho;
  board.innerHTML=R.map(([lv,name,p,rs])=>{
-  const rows=rs.map(r=>ALL.find(x=>x.id===r[0])).filter(x=>L.sho||x.d===tm||x.d==='A').map(x=>{
-   const y=L.c[x.id]||0,mineRule=x.d===tm||x.d==='A';
+  const rows=rs.map(r=>ALL.find(x=>x.id===r[0])).filter(x=>L.sho||x.d===tm||x.d==='A'||x.d==='R').map(x=>{
+   const y=L.c[x.id]||0,mineRule=x.d===tm||x.d==='A'||x.d==='R';
    return `<li class="${y?'hit':''} ${mineRule?'':'off'}"><button class="go" data-id="${x.id}" aria-label="${esc(x.t)}. You tapped ${y} times."><span class="ct">${y||''}</span><span><strong>${esc(x.t)}</strong><span class="meta"><span class="who ${x.d}">${WHO[x.d]}</span>${esc(x.pen)}${x.once?' · once':''}</span></span></button><button class="minus" data-dec="${x.id}" aria-label="Take one off" ${y?'':'disabled'}>−</button></li>`;
   }).join('');
   return rows?`<section class="tier"><h2>${name} <span>${p} pt${p>1?'s':''}</span></h2><ul>${rows}</ul></section>`:'';
